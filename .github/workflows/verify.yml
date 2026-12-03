@@ -1,0 +1,26 @@
+name: Verify the prime substring results
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - name: Install GMP and PARI/GP
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libgmp-dev pari-gp
+      - name: Build the standalone certificate verifier
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSL --retry 3 -o vcert.c https://raw.githubusercontent.com/danaj/Math-Prime-Util-GMP/5527e6ac2dedd089265010af65c198533b99a306/examples/vcert.c
+          echo '9b82966735fa7d700f323eebbcdab2b3da110b122b0ea9205bc3edf6d82a16b2  vcert.c' | sha256sum -c -
+          cc -O2 vcert.c -lgmp -lm -o vcert
+      - name: Verify all primality certificates and classify the remaining values
+        run: python3 verify_certificates.py --vcert "$RUNNER_TEMP/vcert"
+      - name: Recount independently with PARI/GP
+        run: gp -fq verify.gp
+      - name: Check the explicit expectation estimate
+        run: python3 verify_bounds.py

@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "To cite the paper and its verification code, use the following metadata."
+type: software
+title: "Distinct prime substrings in decimal integers"
+authors:
+  - family-names: Saito
+    given-names: Yusuke
+date-released: 2026-12-04
+repository-code: "https://github.com/retortpasta/embedded-prime-substrings"
+license:
+  - MIT
+  - CC-BY-4.0

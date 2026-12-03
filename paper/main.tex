@@ -1,0 +1,140 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,left=27mm,right=27mm,top=23mm,bottom=23mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,microtype,xcolor}
+\usepackage[pdfauthor={Yusuke Saito},pdftitle={Distinct prime substrings in decimal integers},colorlinks=true,linkcolor=teal!60!black,citecolor=teal!60!black,urlcolor=teal!60!black]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt plus 1pt minus 1pt}
+\raggedbottom
+\begin{document}
+\begin{center}
+{\LARGE\bfseries Distinct prime substrings in decimal integers\par}
+\vspace{8pt}
+{\large Yusuke Saito\par}
+\vspace{4pt}
+{4 December 2026\par}
+\end{center}
+
+\begin{abstract}
+A 162-digit integer contains exactly 973 distinct primes as contiguous decimal substrings, exceeding the proposed bound of six times its digit length. We also prove that the expected count in a uniformly random word of length $n$ is asymptotic to $(0.9/\log 10)n\log n$. A bound on coincident blocks accounts for repetitions even when the blocks overlap. Thus the maximum count $F(n)$ in an $n$-digit integer satisfies $F(n)/n\to\infty$. Explicit prime-counting inequalities give an independent existence proof at $n=10^9$.
+\end{abstract}
+
+\section{The proposed linear bound}
+
+Write each prime in decimal without leading zeros. A prime is \emph{embedded} in a digit string if this representation appears in consecutive positions. Thus $137$ contains the five primes $3,7,13,37,137$. Repetitions of a prime contribute one to the count. Allowing a block to start with zeros before its first nonzero digit leaves the set of prime values unchanged.
+
+In Carlos Rivera's Puzzle 265, Farideh Firoozbakht proposed the bound $F(n)<6n$ as conjecture (II), following a numerical search for integers with many embedded primes~\cite{puzzle}. Ray Opao gave the elementary upper bound $n(n+1)/2$ by counting all intervals of positions. The puzzle records examples with $100$, $500$ and $1000$ embedded primes from Firoozbakht and Paul Cleary, and a later short example from Dmitry Kamenetsky. Our result concerns conjecture (II).
+
+\textbf{A 162-digit counterexample.} Read the following three lines consecutively as a single integer.
+\begin{center}
+\small\ttfamily
+797193373973331319117993919397939399779333999377933333\\
+311939173919111973799371991113177773133799999373319931\\
+999139333979111737197777139313313779777197713197919971
+\end{center}
+It contains exactly $973$ distinct primes, while $6\cdot162=972$. Each of the $973$ values is present as a substring and has a verified primality certificate. Section~\ref{sec:certificate} describes how to reproduce this finite check.
+
+\begin{theorem}\label{thm:mean}
+Let $W_n$ consist of $n$ independent uniform decimal digits, and let $D_n$ count its distinct embedded primes. With natural logarithms,
+\[
+  \E D_n\sim c n\log n,\qquad
+  \liminf_{n\to\infty}\frac{F(n)}{n\log n}\ge c,
+  \qquad c=\frac{9}{10\log 10}.
+\]
+\end{theorem}
+
+\begin{theorem}\label{thm:finite}
+For $n=10^9$, there is an $n$-digit integer with more than $(10877/1800)n$ distinct embedded primes. In particular $F(n)>6n$ for this explicit digit length.
+\end{theorem}
+
+Theorem~\ref{thm:mean} gives violations of any fixed linear bound for all sufficiently large $n$. Theorem~\ref{thm:finite} gives an existence proof at a specified length without searching the integers of that length.
+
+\newpage
+\section{Prime occurrences and repeated blocks}
+
+Let $N_k=\pi(10^k)-\pi(10^{k-1})$ be the number of $k$-digit primes, with $\pi(x)$ the number of primes at most $x$. A fixed block of $k$ independent digits is the canonical representation of a prime with probability
+\[
+ p_k=\frac{N_k}{10^k}\sim\frac{c}{k}.
+\]
+Indeed, after multiplication by $k/10^k$, the two prime-counting terms tend to $1/\log 10$ and $1/(10\log 10)$ by the prime number theorem. In particular $p_k=O(1/k)$ uniformly for integral $k\ge1$.
+
+For an integer $L$ with $1\le L\le m$, let $X_{m,L}$ count all prime occurrences in $W_m$ of length at least $L$, including repetitions, and let $D_{m,L}$ count their distinct prime values. Write $B_{m,L}$ for the number of unordered pairs of equal blocks of a common length $k\ge L$, allowing any digit content. For a prime of multiplicity $r\ge1$, the $r-1$ excess occurrences are at most $\binom r2$. Distinct canonical lengths cannot represent the same prime. Consequently
+\[
+ 0\le X_{m,L}-D_{m,L}\le B_{m,L}.
+\]
+
+\begin{lemma}\label{lem:repeat}
+Two specified blocks of length $k$ at different positions in $W_m$ are equal with probability $10^{-k}$. Consequently
+\[
+ \E B_{m,L}
+ =\sum_{k=L}^m\binom{m-k+1}{2}10^{-k}
+ \le \frac{m^2}{2}\frac{10^{-L}}{1-10^{-1}}.
+\]
+\end{lemma}
+\begin{proof}
+For starting positions separated by $d\ge1$, consider the segment of length $k+d$ from the start of the first block to the end of the second. Equality stipulates that for $j=d+1,\ldots,d+k$ its $j$th digit equals its $(j-d)$th digit. The first $d$ digits may be chosen freely, and these equalities determine all remaining digits in order. There are $10^d$ successful segments out of $10^{k+d}$. This count includes the case $d<k$ when the blocks overlap. Summation over position pairs proves the estimate.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:mean}]
+Linearity of expectation gives
+\[
+ \E X_{n,1}=(n+1)\sum_{k=1}^n p_k-\sum_{k=1}^n k p_k
+             \sim c n\log n .
+\]
+Here $\sum_{k\le n}p_k\sim c\log n$ by comparison with the harmonic sum, and $\sum_{k\le n}kp_k=O(n)$. Take $L=\lceil2\log_{10} n\rceil$ for $n$ sufficiently large. The discarded lengths contribute $O(n\log L)=O(n\log\log n)$ in expectation. Lemma~\ref{lem:repeat} bounds $\E B_{n,L}$ by $5/9$. Thus $\E X_{n,L}-\E B_{n,L}\le\E D_n\le\E X_{n,1}$ proves the stated asymptotic. Finally, prefixing $W_{n-1}$ with the digit $1$ yields an $n$-digit integer containing all primes in $W_{n-1}$. Hence $F(n)\ge\E D_{n-1}$, which proves the lower bound.
+\end{proof}
+
+\newpage
+\section{An explicit digit length}
+
+\begin{proof}[Proof of Theorem~\ref{thm:finite}]
+Set $n=10^9$. Prefix a uniformly random $(n-1)$-digit word with $1$ and use only blocks lying in the random suffix. We keep all lengths $k\ge12$.
+
+Rosser and Schoenfeld~\cite[Corollary~1, Eqs.~(3.5)--(3.6)]{rs} prove
+\[
+ \pi(x)>\frac{x}{\log x}\quad(x\ge17),\qquad
+ \pi(x)<1.25506\frac{x}{\log x}\quad(x>1).
+\]
+Every kept length thus satisfies
+\[
+ k p_k > \frac{1}{\log 10}
+      \left(1-\frac{1.25506}{10}\frac{k}{k-1}\right)
+ \ge \frac{1-(1.25506/10)(12/11)}{\log 10}>0.37 .
+\]
+For the numerical comparison, $\log 10<2.31$ follows by summing the first eight terms of the exponential series at $2.31$.
+
+There are $n-k$ available blocks of length $k$. The decreasing integrand $1/t$ gives $\sum_{k=12}^{n-1}1/k\ge\int_{12}^{n}dt/t$. Therefore
+\[
+ \E X_{n-1,12}>
+ 0.37\sum_{k=12}^{n-1}\frac{n-k}{k}
+ \ge 0.37 n\big(\log(n/12)-1\big).
+\]
+By Lemma~\ref{lem:repeat}, the expected number of equal pairs is less than
+\[
+ \frac{n^2}{2}\frac{10^{-12}}{1-10^{-1}}=\frac{n}{1800}.
+\]
+Now $n/12>2^{26}$ and $\log 2>2/3$, the latter by strict convexity of $1/t$ and the midpoint estimate for its integral on $[1,2]$. Combining these inequalities gives
+\begin{align*}
+ \frac{\E D_{n-1,12}}{n}
+ &>\frac{37}{100}\left(26\cdot\frac{2}{3}-1\right)-\frac{1}{1800}
+   =\frac{10877}{1800}>6.
+\end{align*}
+Some suffix attains at least its expected count. Prefixing that suffix as above gives the required integer.
+\end{proof}
+
+\section{Checking the 162-digit example}\label{sec:certificate}
+The companion repository~\cite{companion} supplies the integer, code, and $973$ primality certificates. Enumerating every interval of positions gives $12{,}759$ distinct integer values. The standalone \texttt{vcert} checker validates a proof for each of the $973$ prime values. Every remaining value is $1$ or is proved composite by a divisor or a failed strong probable-prime test. A separate full enumeration with PARI/GP's \texttt{isprime} gives the same count. In the successive digit-length ranges $1$--$30$, $31$--$60$, $61$--$90$, $91$--$120$, $121$--$150$, and $151$--$162$, their counts are $652$, $194$, $79$, $38$, $9$, and $1$. This check does not require reproducing the search for the decimal string.
+
+\begin{thebibliography}{9}
+\bibitem{puzzle}
+C. Rivera, \emph{Puzzle 265. Primes embedded}. Numerical contributions and conjectures of F. Firoozbakht, with contributions by R. Opao, P. Cleary and D. Kamenetsky. \href{https://primepuzzles.net/puzzles/puzz_265.htm}{Prime Puzzles archive}.
+
+\bibitem{rs}
+J. Barkley Rosser and L. Schoenfeld, \emph{Approximate formulas for some functions of prime numbers}, Illinois Journal of Mathematics \textbf{6} (1962), 64--94. \href{https://doi.org/10.1215/ijm/1255631807}{doi:10.1215/ijm/1255631807}.
+\bibitem{companion}
+Y. Saito, \emph{Distinct prime substrings in decimal integers}, accompanying data and verification program. \href{https://github.com/retortpasta/embedded-prime-substrings}{GitHub repository}.
+\end{thebibliography}
+\end{document}
